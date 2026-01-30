@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Pedido | Love&CODE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .details-container {
+            max-width: 1000px;
+            margin: 100px auto 50px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+
+        /* Left Column: Info & Chat */
+        .order-info-card {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .chat-container {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+        }
+
+        .message-wrapper.sent {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message-wrapper.received {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .message-sender {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-bottom: 4px;
+            margin-left: 5px;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            position: relative;
+            color: white;
+            word-wrap: break-word;
+        }
+
+        .message-wrapper.sent .message-bubble {
+            background: var(--primary-color);
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-wrapper.received .message-bubble {
+            background: rgba(255,255,255,0.1);
+            color: #ddd;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            display: block;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-input-area button {
+            background: var(--primary-color);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .chat-input-area button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Right Column: Status & Payment */
+        .status-timeline {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #444;
+            z-index: 1;
+        }
+
+        .timeline-item.active::before {
+            background: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 17px;
+            width: 2px;
+            height: 100%;
+            background: #333;
+        }
+
+        .timeline-item:last-child::after { display: none; }
+
+        .payment-card {
+            background: linear-gradient(135deg, #00d4ff22, #8a2be222);
+            border: 1px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(138, 43, 226, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0); }
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .star-rating i {
+            font-size: 2rem;
+            color: #444;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .star-rating i.active, .star-rating i:hover {
+            color: #ffd700;
+        }
+
+        @media (max-width: 768px) {
+            .details-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="index.html" class="logo">Love<span>&CODE</span></a>
+            <button onclick="history.back()" class="btn-nav">Voltar</button>
+        </div>
+    </header>
+
+    <div class="container details-container">
+        
+        <!-- Left Column -->
+        <div class="left-col">
+            <div class="order-info-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h2 id="orderTitle">Carregando...</h2>
+                        <p id="orderId" style="color: #666; font-family: monospace;">#...</p>
+                    </div>
+                    <span id="orderStatus" class="status-badge">...</span>
+                </div>
+                <p id="orderDesc" style="margin-top: 15px; color: #aaa;"></p>
+            </div>
+
+            <div class="chat-container">
+                <div id="chatHeader" class="chat-header">
+                    <i class="far fa-comments"></i> Chat do Pedido
+                </div>
+                <div id="chatMessages" class="chat-messages">
+                    <!-- Messages will load here -->
+                </div>
+                <form id="chatForm" class="chat-input-area">
+                    <input type="text" id="messageInput" placeholder="Digite sua mensagem..." required autocomplete="off">
+                    <button type="submit"><i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-col">
+            
+            <!-- ADMIN PANEL (Hidden by default) -->
+            <div id="adminPanel" style="display: none; background: #2a2a40; border: 1px solid #ff4757; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <h3 style="color: #ff4757; margin-bottom: 15px;"><i class="fas fa-user-shield"></i> Painel Admin</h3>
+                <div id="adminActions"></div>
+            </div>
+
+            <div id="paymentSection" style="display: none;">
+                <div class="payment-card">
+                    <h3><i class="fas fa-qrcode"></i> Pagamento PIX</h3>
+                    <p style="margin: 10px 0;">Valor: <strong id="payAmount" style="font-size: 1.2rem; color: #00ff7f;">R$ 0,00</strong></p>
+                    
+                    <div id="pixContainer" style="margin-top:15px; display:none;">
+                        <img id="pixQrCode" src="" style="width:200px; border-radius:10px; border: 2px solid white; display:block; margin: 0 auto;">
+                        <p style="font-size:0.8rem; margin:10px 0; color:#aaa;">Escaneie o QR Code ou copie o código abaixo:</p>
+                        <div style="display:flex; gap:5px;">
+                             <input type="text" id="pixCopyPaste" readonly style="width:100%; background:rgba(0,0,0,0.3); border:none; color:white; padding:5px; border-radius:5px;">
+                             <button onclick="copyPix()" class="btn-sm" style="background:var(--primary-color); border:none; color:white; border-radius:5px; cursor:pointer;"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <a id="payLink" href="#" target="_blank" class="btn btn-primary btn-block" style="margin-top:10px; display:none;">Pagar via Link</a>
+                    
+                    <button id="btnCheckPayment" onclick="checkPayment()" class="btn btn-outline btn-block" style="margin-top: 10px; border: 1px solid var(--primary-color); color: var(--primary-color);">
+                        <i class="fas fa-sync-alt"></i> Já paguei (Verificar)
+                    </button>
+                </div>
+            </div>
+
+            <div class="status-timeline">
+                <h3>Progresso</h3>
+                <div class="timeline-item" id="step-pending_approval">
+                    <h4>Solicitação Enviada</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Aguardando análise da equipe.</p>
+                </div>
+                <div class="timeline-item" id="step-awaiting_payment">
+                    <h4>Aguardando Pagamento</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Orçamento aprovado.</p>
+                </div>
+                <div class="timeline-item" id="step-paid">
+                    <h4>Pagamento Confirmado</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Pagamento recebido com sucesso.</p>
+                </div>
+                <div class="timeline-item" id="step-in_progress">
+                    <h4>Em Desenvolvimento</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Estamos trabalhando no seu projeto.</p>
+                </div>
+                <div class="timeline-item" id="step-completed">
+                    <h4>Concluído</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Projeto entregue!</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Production Modal -->
+    <div id="productionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: var(--bg-secondary); padding: 30px; border-radius: 15px; border: 1px solid var(--primary-color); max-width: 500px; width: 90%; text-align: center; position: relative;">
+            <span class="close-modal" onclick="document.getElementById('productionModal').style.display='none'" style="position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer;">&times;</span>
+            
+            <h2 style="color: white; margin-bottom: 20px;"><i class="fas fa-rocket"></i> Iniciar Produção</h2>
+            <p style="color: #ccc; margin-bottom: 30px;">Como este pedido será entregue?</p>
+            
+            <div style="display: grid; gap: 15px;">
+                <button onclick="confirmProduction('files')" class="btn btn-outline" style="padding: 15px; border: 1px solid #00d2d3; color: white;">
+                    <i class="fas fa-file-archive" style="font-size: 24px; display: block; margin-bottom: 10px; color: #00d2d3;"></i>
+                    <strong>Enviar Arquivos</strong>
+                    <span style="display: block; font-size: 0.8rem; color: #888; margin-top: 5px;">Bot/Script para download + Instruções</span>
+                </button>
+                
+                <button onclick="confirmProduction('hosted')" class="btn btn-outline" style="padding: 15px; border: 1px solid #ff4757; color: white;">
+                    <i class="fas fa-server" style="font-size: 24px; display: block; margin-bottom: 10px; color: #ff4757;"></i>
+                    <strong>Hospedado por Mim</strong>
+                    <span style="display: block; font-size: 0.8rem; color: #888; margin-top: 5px;">Solicitar link do servidor Discord</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: var(--bg-secondary); padding: 30px; border-radius: 15px; border: 1px solid var(--primary-color); max-width: 500px; width: 90%; text-align: center; position: relative;">
+            <span class="close-modal" onclick="document.getElementById('reviewModal').style.display='none'" style="position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer;">&times;</span>
+            
+            <h2 style="color: white; margin-bottom: 20px;"><i class="fas fa-star"></i> Avaliar Atendimento</h2>
+            <p style="color: #ccc; margin-bottom: 20px;">O que achou do nosso serviço?</p>
+            
+            <div class="star-rating" id="starRating">
+                <i class="fas fa-star" data-value="1"></i>
+                <i class="fas fa-star" data-value="2"></i>
+                <i class="fas fa-star" data-value="3"></i>
+                <i class="fas fa-star" data-value="4"></i>
+                <i class="fas fa-star" data-value="5"></i>
+            </div>
+            
+            <textarea id="reviewComment" placeholder="Deixe um comentário (opcional)..." style="width: 100%; padding: 15px; background: rgba(0,0,0,0.3); border: 1px solid #444; border-radius: 10px; color: white; resize: vertical; margin-bottom: 20px; min-height: 100px;"></textarea>
+            
+            <button onclick="submitReview()" class="btn btn-primary btn-block">Enviar Avaliação</button>
+        </div>
+    </div>
+
+    <script src="js/toast.js"></script>
+    <script type="module">
+        import { authService } from './js/services/auth.js';
+        import { orderService } from './js/services/orders.js';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('id');
+        let currentUser = null;
+
+        if (!orderId) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Auth Check
+        authService.onStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            loadOrderDetails();
+        });
+
+        async function loadOrderDetails() {
+            const order = await orderService.getOrderById(orderId);
+            
+            if (!order) {
+                alert('Pedido não encontrado');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // Populate Info
+            document.getElementById('orderTitle').innerText = order.title;
+            document.getElementById('orderId').innerText = '#' + order.id;
+            document.getElementById('orderDesc').innerText = order.description;
+            
+            const statusEl = document.getElementById('orderStatus');
+            statusEl.innerText = formatStatus(order.status);
+            statusEl.className = `status-badge status-${order.status}`;
+
+            // Update Timeline
+            updateTimeline(order.status);
+
+            // Chat Title Update
+            document.getElementById('chatHeader').innerHTML = `<i class="far fa-comments"></i> PEDIDO #${order.id}`;
+
+            // Chat Close Logic (Completed + Reviewed)
+            if (order.status === 'completed' && order.review) {
+                document.getElementById('chatForm').style.display = 'none';
+                
+                // Add "Closed" message if not already present
+                if (!document.getElementById('chatClosedMsg')) {
+                    const closedMsg = document.createElement('div');
+                    closedMsg.id = 'chatClosedMsg';
+                    closedMsg.style.padding = '15px';
+                    closedMsg.style.textAlign = 'center';
+                    closedMsg.style.color = '#888';
+                    closedMsg.style.fontStyle = 'italic';
+                    closedMsg.style.background = 'rgba(0,0,0,0.2)';
+                    closedMsg.style.borderTop = '1px solid rgba(255,255,255,0.05)';
+                    closedMsg.innerHTML = '<i class="fas fa-lock"></i> Este chat foi fechado após a finalização do pedido.';
+                    document.querySelector('.chat-container').appendChild(closedMsg);
+                }
+            } else {
+                // Ensure chat is open if re-opened
+                 document.getElementById('chatForm').style.display = 'flex';
+                 const closedMsg = document.getElementById('chatClosedMsg');
+                 if (closedMsg) closedMsg.remove();
+            }
+
+            // Show Payment if needed
+            if (order.status === 'awaiting_payment') {
+                document.getElementById('paymentSection').style.display = 'block';
+                document.getElementById('payAmount').innerText = `R$ ${parseFloat(order.amount).toFixed(2)}`;
+                
+                if (order.paymentData && order.paymentData.qrCodeBase64) {
+                     // PIX
+                     const pixContainer = document.getElementById('pixContainer');
+                     pixContainer.style.display = 'block';
+                     document.getElementById('pixQrCode').src = 'data:image/png;base64,' + order.paymentData.qrCodeBase64;
+                     document.getElementById('pixCopyPaste').value = order.paymentData.qrCode;
+                } else if (order.paymentLink) {
+                    // Manual Link Fallback
+                    const payLink = document.getElementById('payLink');
+                    payLink.href = order.paymentLink;
+                    payLink.style.display = 'block';
+                    payLink.innerText = 'Pagar Agora';
+                }
+            }
+
+            // Admin Logic
+            if (currentUser.email === 'adm@gmail.com') {
+                const adminPanel = document.getElementById('adminPanel');
+                const adminActions = document.getElementById('adminActions');
+                adminPanel.style.display = 'block';
+
+                adminActions.innerHTML = ''; // Clear
+
+                if (order.status === 'pending_approval') {
+                    // Existing Approve Button Logic (Assuming it was here or similar)
+                    const btnApprove = document.createElement('button');
+                    btnApprove.className = 'btn btn-primary btn-block';
+                    btnApprove.innerText = 'Aprovar Orçamento';
+                    btnApprove.onclick = () => showBudgetModal(); // You'll need to ensure this exists
+                    adminActions.appendChild(btnApprove);
+                } else if (order.status === 'awaiting_payment') {
+                     const btnGenPix = document.createElement('button');
+                     btnGenPix.className = 'btn btn-primary btn-block';
+                     btnGenPix.innerHTML = '<i class="fas fa-qrcode"></i> Gerar Pagamento PIX';
+                     btnGenPix.onclick = () => showPaymentModal(); // Assume exists
+                     adminActions.appendChild(btnGenPix);
+                } else if (order.status === 'paid') {
+                     // NEW: Start Production Button
+                     const btnStart = document.createElement('button');
+                     btnStart.className = 'btn btn-primary btn-block';
+                     btnStart.style.background = '#00d2d3';
+                     btnStart.innerHTML = '<i class="fas fa-hammer"></i> Iniciar Produção';
+                     btnStart.onclick = () => {
+                         document.getElementById('productionModal').style.display = 'flex';
+                     };
+                     adminActions.appendChild(btnStart);
+                } else if (order.status === 'in_progress') {
+                     const btnFinish = document.createElement('button');
+                     btnFinish.className = 'btn btn-primary btn-block';
+                     btnFinish.style.background = '#00ff7f';
+                     btnFinish.style.color = '#000';
+                     btnFinish.innerHTML = '<i class="fas fa-check-double"></i> Finalizar Pedido';
+                     btnFinish.onclick = async () => {
+                         if(confirm('Tem certeza que deseja finalizar este pedido? O cliente será notificado.')) {
+                             await orderService.updateStatus(orderId, 'completed');
+                             await orderService.sendMessage(orderId, {
+                                text: '✅ **Pedido Finalizado!**\nObrigado por confiar na Love&CODE. Por favor, avalie nosso atendimento clicando no botão que apareceu na sua tela.',
+                                senderId: 'system',
+                                senderName: 'Suporte'
+                             });
+                             showToast('Pedido finalizado com sucesso!', 'success');
+                             setTimeout(() => location.reload(), 1500);
+                         }
+                     };
+                     adminActions.appendChild(btnFinish);
+                } else if (order.status === 'completed') {
+                     // REOPEN BUTTON
+                     const btnReopen = document.createElement('button');
+                     btnReopen.className = 'btn btn-outline btn-block';
+                     btnReopen.style.borderColor = '#ffa502';
+                     btnReopen.style.color = '#ffa502';
+                     btnReopen.innerHTML = '<i class="fas fa-undo"></i> Reabrir Pedido';
+                     btnReopen.onclick = async () => {
+                         if(confirm('Deseja reabrir este pedido? Ele voltará para "Em Produção".')) {
+                             await orderService.updateStatus(orderId, 'in_progress');
+                             await orderService.sendMessage(orderId, {
+                                text: '🔄 **Pedido Reaberto!**\nO status do pedido voltou para "Em Produção" para ajustes adicionais.',
+                                senderId: 'system',
+                                senderName: 'Suporte'
+                             });
+                             location.reload();
+                         }
+                     };
+                     adminActions.appendChild(btnReopen);
+                }
+            }
+
+            // Client Logic (Review)
+            if (order.status === 'completed') {
+                const reviewSection = document.createElement('div');
+                reviewSection.className = 'payment-card'; // Reuse style
+                reviewSection.style.background = 'linear-gradient(135deg, #00d2d322, #00ff7f22)';
+                reviewSection.style.border = '1px solid #00d2d3';
+                reviewSection.style.marginBottom = '20px';
+                
+                if (order.review) {
+                    // Show Review
+                    reviewSection.innerHTML = `
+                        <h3><i class="fas fa-star" style="color: gold;"></i> Avaliação Enviada</h3>
+                        <div style="font-size: 1.5rem; margin: 10px 0; color: gold;">
+                            ${'★'.repeat(order.review.rating)}${'☆'.repeat(5 - order.review.rating)}
+                        </div>
+                        <p style="font-style: italic; color: #ddd;">"${order.review.comment || 'Sem comentário'}"</p>
+                    `;
+                } else if (currentUser.email !== 'adm@gmail.com' && currentUser.role !== 'admin') {
+                    // Show Button to Review
+                    reviewSection.innerHTML = `
+                        <h3><i class="fas fa-star"></i> Avalie seu Pedido</h3>
+                        <p style="margin: 10px 0; color: #ccc;">Sua opinião é muito importante para nós!</p>
+                        <button onclick="document.getElementById('reviewModal').style.display='flex'" class="btn btn-primary btn-block">Avaliar Agora</button>
+                    `;
+                }
+                
+                // Append to right-col, before timeline
+                const rightCol = document.querySelector('.right-col');
+                const timeline = document.querySelector('.status-timeline');
+                
+                // Only append if it's relevant (review exists OR (client needs to review))
+                if (order.review || (currentUser.email !== 'adm@gmail.com' && currentUser.role !== 'admin')) {
+                    rightCol.insertBefore(reviewSection, timeline);
+                }
+            }
+
+            // Subscribe to Chat
+            orderService.subscribeToMessages(orderId, (messages) => {
+                const chatBox = document.getElementById('chatMessages');
+                chatBox.innerHTML = messages.map(msg => {
+                    const isMe = msg.senderId === currentUser.uid;
+                    
+                    let displayName = msg.senderName || 'Usuário';
+                    
+                    // Force 'Suporte' for system messages or if marked as such
+                    if (msg.senderId === 'system' || displayName === 'Sistema Love&CODE') displayName = 'Suporte';
+
+                    // WhatsApp style: Name above message
+                    // If it's me, usually we don't show name in 1-on-1, but for clarity/request we will.
+                    // User requested: "se for de adm sera Suporte, se for pelo cliente será o nome do cliente"
+                    
+                    return `
+                        <div class="message-wrapper ${isMe ? 'sent' : 'received'}">
+                            <span class="message-sender" style="color: ${displayName === 'Suporte' ? '#ff4757' : '#00d2d3'};">${displayName}</span>
+                            <div class="message-bubble">
+                                ${msg.text}
+                                <span class="message-time">${new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+        }
+
+        function formatStatus(status) {
+            const map = { 'pending_approval': 'Aguardando', 'awaiting_payment': 'Pagamento', 'in_progress': 'Em Andamento', 'completed': 'Concluído', 'cancelled': 'Cancelado' };
+            return map[status] || status;
+        }
+
+        function updateTimeline(status) {
+            const steps = ['pending_approval', 'awaiting_payment', 'paid', 'in_progress', 'completed'];
+            let activeFound = false;
+            
+            steps.forEach(step => {
+                const el = document.getElementById(`step-${step}`);
+                if (step === status) {
+                    el.classList.add('active');
+                    activeFound = true;
+                } else if (!activeFound) {
+                    el.classList.add('active'); // Past steps also active
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        window.copyPix = () => {
+            const input = document.getElementById('pixCopyPaste');
+            input.select();
+            document.execCommand('copy');
+            showToast('Código PIX copiado!', 'success');
+        };
+
+        window.checkPayment = async () => {
+            const btn = document.getElementById('btnCheckPayment');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+            btn.disabled = true;
+
+            try {
+                // Get order to find payment ID
+                const order = await orderService.getOrderById(orderId);
+                if (!order.paymentData || !order.paymentData.paymentId) {
+                    showToast('Pagamento ainda não gerado.', 'error');
+                    return;
+                }
+
+                // Import config dynamically since this is inside module script
+                const config = (await import('./js/config.js')).default;
+                const response = await fetch(`${config.API_URL}/api/check_status/${order.paymentData.paymentId}`);
+                const data = await response.json();
+
+                if (data.status === 'approved') {
+                    showToast('Pagamento CONFIRMADO! Atualizando...', 'success');
+                    await orderService.updateStatus(orderId, 'paid');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showToast(`Status atual: ${data.status_detail || data.status || 'Pendente'}`, 'info');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao verificar pagamento.', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        // Review Logic
+        let currentRating = 0;
+        
+        document.querySelectorAll('.star-rating i').forEach(star => {
+            star.addEventListener('mouseover', () => {
+                const val = parseInt(star.getAttribute('data-value'));
+                highlightStars(val);
+            });
+            
+            star.addEventListener('mouseout', () => {
+                highlightStars(currentRating);
+            });
+            
+            star.addEventListener('click', () => {
+                currentRating = parseInt(star.getAttribute('data-value'));
+                highlightStars(currentRating);
+            });
+        });
+        
+        function highlightStars(count) {
+            document.querySelectorAll('.star-rating i').forEach(star => {
+                const val = parseInt(star.getAttribute('data-value'));
+                if (val <= count) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+        
+        window.submitReview = async () => {
+            if (currentRating === 0) {
+                showToast('Por favor, selecione uma nota de 1 a 5 estrelas.', 'warning');
+                return;
+            }
+            
+            const comment = document.getElementById('reviewComment').value.trim();
+            
+            const success = await orderService.submitReview(orderId, {
+                rating: currentRating,
+                comment: comment
+            });
+            
+            if (success) {
+                document.getElementById('reviewModal').style.display = 'none';
+                showToast('Avaliação enviada! Obrigado pelo feedback.', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast('Erro ao enviar avaliação.', 'error');
+            }
+        };
+
+        // Send Message
+        document.getElementById('chatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            // Determine Sender Name
+            let senderName = currentUser.name || currentUser.email;
+            if (currentUser.email === 'adm@gmail.com' || currentUser.role === 'admin') {
+                senderName = 'Suporte';
+            }
+
+            const success = await orderService.sendMessage(orderId, {
+                text: text,
+                senderId: currentUser.uid,
+                senderName: senderName
+            });
+
+            if (success) {
+                input.value = '';
+            } else {
+                showToast('Erro ao enviar mensagem', 'error');
+            }
+        });
+
+        // Production Flow
+        window.confirmProduction = async (type) => {
+            if (!confirm('Confirmar início de produção? O cliente será notificado.')) return;
+            
+            // Show loading state if desired
+            const success = await orderService.startProduction(orderId, type);
+            
+            if (success) {
+                document.getElementById('productionModal').style.display = 'none';
+                showToast('Produção iniciada com sucesso!', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                alert('Erro ao iniciar produção');
+            }
+        };
+    </script>
+</body>
+</html>

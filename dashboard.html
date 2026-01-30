@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Cliente | Love&CODE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dashboard-container {
+            padding-top: 100px;
+            min-height: 100vh;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .user-welcome h2 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .user-welcome p {
+            color: var(--text-muted);
+        }
+        
+        /* Order Cards */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .order-card {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .order-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .order-id {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+        .order-status {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .status-pending_approval { background: rgba(255, 165, 0, 0.2); color: orange; }
+        .status-awaiting_payment { background: rgba(0, 212, 255, 0.2); color: #00d4ff; }
+        .status-in_progress { background: rgba(138, 43, 226, 0.2); color: #8a2be2; }
+        .status-completed { background: rgba(0, 255, 127, 0.2); color: #00ff7f; }
+        
+        .order-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+        .order-desc {
+            color: #aaa;
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+        }
+        .order-date {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #151518;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <a href="index.html" class="logo">Love<span>&CODE</span></a>
+            <div class="user-info" style="display: flex; align-items: center; gap: 15px;">
+                <span id="userName">Carregando...</span>
+                <button id="btnLogout" class="btn-nav" style="background: rgba(255,0,0,0.2); border: none;">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container dashboard-container">
+        <div class="dashboard-header">
+            <div class="user-welcome">
+                <h2>Meus Pedidos</h2>
+                <p>Gerencie seus projetos e solicitações</p>
+            </div>
+            <button class="btn btn-primary" onclick="openNewOrderModal()">
+                <i class="fas fa-plus"></i> Novo Pedido
+            </button>
+        </div>
+
+        <div id="ordersList" class="orders-grid">
+            <!-- Orders will be loaded here -->
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando pedidos...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Order Modal -->
+    <div id="newOrderModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeNewOrderModal()">&times;</span>
+            <h3 style="margin-bottom: 20px;">Criar Novo Pedido</h3>
+            <form id="newOrderForm">
+                <div class="form-group">
+                    <label>Tipo de Serviço</label>
+                    <select id="serviceType" required>
+                        <option value="bot">Bot Discord</option>
+                        <option value="site">Website / Dashboard</option>
+                        <option value="api">API / Backend</option>
+                        <option value="other">Outro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Título do Projeto</label>
+                    <input type="text" id="orderTitle" placeholder="Ex: Bot de Música Avançado" required>
+                </div>
+                <div class="form-group">
+                    <label>Descrição Detalhada</label>
+                    <textarea id="orderDesc" rows="5" placeholder="Descreva as funcionalidades que você precisa..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Enviar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/toast.js"></script>
+    <script type="module">
+        import { authService } from './js/services/auth.js';
+        import { orderService } from './js/services/orders.js';
+
+        let currentUser = null;
+
+        // Check Auth
+        authService.onStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            document.getElementById('userName').innerText = user.name || user.email;
+            loadOrders();
+        });
+
+        // Logout
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            authService.logout();
+        });
+
+        // Load Orders
+        async function loadOrders() {
+            const list = document.getElementById('ordersList');
+            const orders = await orderService.getOrders(currentUser.uid, currentUser.role);
+            
+            if (orders.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-folder-open"></i>
+                        <p>Você ainda não tem pedidos.</p>
+                        <button class="btn btn-outline" style="margin-top: 15px;" onclick="openNewOrderModal()">Criar Primeiro Pedido</button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = orders.map(order => `
+                <div class="order-card" onclick="window.location.href='order-details.html?id=${order.id}'">
+                    <div class="order-header">
+                        <span class="order-id">#${order.id}</span>
+                        <span class="order-status status-${order.status}">${formatStatus(order.status)}</span>
+                    </div>
+                    <h3 class="order-title">${order.title}</h3>
+                    <p class="order-desc">${order.description}</p>
+                    <div class="order-footer">
+                        <span class="order-date"><i class="far fa-calendar"></i> ${new Date(order.createdAt).toLocaleDateString()}</span>
+                        <i class="fas fa-arrow-right" style="color: var(--primary-color)"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatStatus(status) {
+            const map = {
+                'pending_approval': 'Aguardando Aprovação',
+                'awaiting_payment': 'Aguardando Pagamento',
+                'in_progress': 'Em Desenvolvimento',
+                'completed': 'Concluído',
+                'cancelled': 'Cancelado'
+            };
+            return map[status] || status;
+        }
+
+        // New Order Form
+        document.getElementById('newOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'Enviando...';
+            btn.disabled = true;
+
+            const orderData = {
+                clientId: currentUser.uid,
+                clientName: currentUser.name || currentUser.email,
+                clientEmail: currentUser.email,
+                type: document.getElementById('serviceType').value,
+                title: document.getElementById('orderTitle').value,
+                description: document.getElementById('orderDesc').value,
+            };
+
+            const result = await orderService.createOrder(orderData);
+
+            if (result.success) {
+                showToast('Pedido criado com sucesso!', 'success');
+                closeNewOrderModal();
+                loadOrders();
+                e.target.reset();
+            } else {
+                showToast('Erro ao criar pedido.', 'error');
+            }
+            
+            btn.innerText = originalText;
+            btn.disabled = false;
+        });
+
+        // Expose modal functions globally
+        window.openNewOrderModal = () => {
+            document.getElementById('newOrderModal').style.display = 'flex';
+        };
+        window.closeNewOrderModal = () => {
+            document.getElementById('newOrderModal').style.display = 'none';
+        };
+    </script>
+</body>
+</html>

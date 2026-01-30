@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Love&CODE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+            position: relative;
+        }
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #aaa;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .back-home:hover {
+            color: white;
+            transform: translateX(-5px);
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: block;
+            color: white;
+            text-decoration: none;
+        }
+        .login-logo span {
+            color: var(--primary-color);
+        }
+        .btn-discord {
+            background: #5865F2;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+        .btn-discord:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+        }
+        .admin-link {
+            color: #666;
+            font-size: 0.8rem;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .admin-link:hover {
+            color: #888;
+        }
+        .admin-icon {
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            opacity: 1;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            border: 2px solid transparent;
+        }
+        .admin-icon:hover {
+            transform: scale(1.1);
+            border-color: #ff4757;
+        }
+        #loginForm {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="login-section">
+        <a href="index.html" class="back-home">
+            <i class="fas fa-arrow-left"></i> Voltar para o Site
+        </a>
+
+        <div class="login-card">
+            <a href="index.html" class="login-logo">Love<span>&CODE</span></a>
+            <h2 style="margin-bottom: 10px;">Bem-vindo</h2>
+            <p style="color: #888; margin-bottom: 30px; font-size: 0.9rem;">Faça login para gerenciar seus bots</p>
+            
+            <!-- Discord Login -->
+            <button class="btn-discord" onclick="loginDiscord()">
+                <i class="fab fa-discord"></i> Entrar com Discord
+            </button>
+
+            <!-- Admin Toggle -->
+            <div id="adminToggle" style="display: flex; justify-content: center; margin-top: 20px;">
+                <img src="assets/img/panda_admin.png" alt="Admin" class="admin-icon" onclick="toggleAdminLogin()" title="Acesso Admin">
+            </div>
+
+            <!-- Admin Form (Hidden by default) -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="text" id="email" placeholder="Usuário ou E-mail" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="Senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Acessar Painel</button>
+            </form>
+        </div>
+    </section>
+
+    <script src="js/toast.js"></script>
+    <script type="module">
+        import config from './js/config.js';
+        
+        window.loginDiscord = () => {
+            showToast('Redirecionando para Discord...', 'info');
+            setTimeout(() => {
+                // Use API URL from config
+                window.location.href = `${config.API_URL}/auth/discord`;
+            }, 1000);
+        }
+    </script>
+    <script>
+        // Legacy functions kept for compatibility if needed outside module
+        function toggleAdminLogin() {
+            const form = document.getElementById('loginForm');
+            const toggle = document.getElementById('adminToggle');
+            
+            if (form.style.display === 'block') {
+                form.style.display = 'none';
+                toggle.innerHTML = '<img src="assets/img/panda_admin.png" alt="Admin" class="admin-icon" onclick="toggleAdminLogin()" title="Acesso Admin">';
+            } else {
+                form.style.display = 'block';
+                toggle.innerHTML = '<span class="admin-link" onclick="toggleAdminLogin()" style="color: #ff4757;"><i class="fas fa-times"></i> Cancelar</span>';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            
+            // ADMIN LOGIN BYPASS
+            if (email === 'adm@gmail.com' && password === 'adm123') {
+                btn.innerText = 'Redirecionando...';
+                
+                // Save Mock Session
+                const user = { uid: 'admin_1', email: 'adm@gmail.com', role: 'admin', name: 'Administrador', avatar: 'assets/img/default-avatar.png' };
+                localStorage.setItem('user_session', JSON.stringify(user));
+
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 500);
+                return;
+            }
+
+            // Simulação de Login Incorreto para não-admins neste form
+            showToast('Acesso restrito a administradores.', 'error');
+        });
+    </script>
+</body>
+</html>
